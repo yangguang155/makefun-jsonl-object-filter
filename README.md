@@ -13,7 +13,7 @@ booleans, null, malformed JSON and blank lines are dropped.
 ## Run it
 
 ```bash
-node main.js input.jsonl
+node main.ts input.jsonl
 ```
 
 The one command-line argument is the path to a JSON Lines file

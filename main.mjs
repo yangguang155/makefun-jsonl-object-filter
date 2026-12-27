@@ -1,4 +1,3 @@
-'use strict';
 // JSONL object filter (make.fun entry).
 //
 // Reads the JSON Lines file named by argv[2] and writes to stdout, in
@@ -18,9 +17,12 @@
 // the first line's parse check (RFC 8259 section 8.1 permits parsers to
 // ignore it) and preserved in the output bytes, as is a CR before LF.
 
-const fs = require('fs');
+import { readFileSync, writeSync } from 'node:fs';
 
-const buf = fs.readFileSync(process.argv[2]);
+// ESM entrypoint: main.ts simply re-imports this module, so running
+// either `node main.ts <file>` or `node main.mjs <file>` executes the
+// exact same code path with the same argv layout.
+const buf = readFileSync(process.argv[2]);
 const len = buf.length;
 
 // Validate buf[s..e) as one RFC 8259 JSON text whose top level is an
@@ -222,8 +224,11 @@ while (start < len) {
   start = nl + 1;
 }
 
-if (parts.length > 0) {
-  const out = Buffer.concat(parts);
+// Write the whole buffer to stdout, looping over short writes so a
+// partial writeSync can never silently truncate the output.
+function writeAll(out) {
   let off = 0;
-  while (off < out.length) off += fs.writeSync(1, out, off, out.length - off);
+  while (off < out.length) off += writeSync(1, out, off, out.length - off);
 }
+
+if (parts.length > 0) writeAll(Buffer.concat(parts));
